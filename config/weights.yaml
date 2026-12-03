@@ -1,0 +1,10 @@
+form_matches: 6
+weights:
+  form_points: 0.35
+  goal_diff_per_game: 0.25
+  table_rank_gap: 0.25
+  possession: 0.15
+thresholds:
+  strong_pass: 0.60
+  borderline: 0.40
+min_matches_played: 6

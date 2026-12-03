@@ -1,0 +1,12 @@
+# Fill provider ids after checking data-source coverage (Phase 0)
+leagues:
+  - {name: Premier League, provider_id: null}
+  - {name: La Liga, provider_id: null}
+  - {name: Bundesliga, provider_id: null}
+  - {name: Serie A, provider_id: null}
+  - {name: Ligue 1, provider_id: null}
+  - {name: Brasileirão Série A, provider_id: null}
+  - {name: Liga Profesional (Argentina), provider_id: null}
+  - {name: Jupiler Pro League, provider_id: null}
+  - {name: Primeira Liga, provider_id: null}
+  - {name: EFL Championship, provider_id: null}
