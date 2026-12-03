@@ -1,12 +1,13 @@
-# Fill provider ids after checking data-source coverage (Phase 0)
+# Provider identifiers remain null until confirmed against live provider responses.
+# Do not copy IDs from unofficial lists or infer IDs from competition names.
 leagues:
-  - {name: Premier League, provider_id: null}
-  - {name: La Liga, provider_id: null}
-  - {name: Bundesliga, provider_id: null}
-  - {name: Serie A, provider_id: null}
-  - {name: Ligue 1, provider_id: null}
-  - {name: Brasileirão Série A, provider_id: null}
-  - {name: Liga Profesional (Argentina), provider_id: null}
-  - {name: Jupiler Pro League, provider_id: null}
-  - {name: Primeira Liga, provider_id: null}
-  - {name: EFL Championship, provider_id: null}
+  - {name: Premier League, api_football_id: null, football_data_code: null, odds_sport_key: null}
+  - {name: La Liga, api_football_id: null, football_data_code: null, odds_sport_key: null}
+  - {name: Bundesliga, api_football_id: null, football_data_code: null, odds_sport_key: null}
+  - {name: Serie A, api_football_id: null, football_data_code: null, odds_sport_key: null}
+  - {name: Ligue 1, api_football_id: null, football_data_code: null, odds_sport_key: null}
+  - {name: Brasileirão Série A, api_football_id: null, football_data_code: null, odds_sport_key: null}
+  - {name: Liga Profesional (Argentina), api_football_id: null, football_data_code: null, odds_sport_key: null}
+  - {name: Jupiler Pro League, api_football_id: null, football_data_code: null, odds_sport_key: null}
+  - {name: Primeira Liga, api_football_id: null, football_data_code: null, odds_sport_key: null}
+  - {name: EFL Championship, api_football_id: null, football_data_code: null, odds_sport_key: null}
