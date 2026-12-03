@@ -52,3 +52,13 @@ def test_http_client_requires_url():
     client = RetryingHttpClient(min_interval_seconds=0)
     with pytest.raises(ValueError):
         client.get_json("")
+
+
+def test_before_request_runs_for_each_retry():
+    reservations = []
+    session = FakeSession([FakeResponse(503), FakeResponse(200)])
+    client = RetryingHttpClient(max_retries=1, backoff_seconds=0,
+                                min_interval_seconds=0, session=session,
+                                before_request=lambda: reservations.append("reserved"))
+    client.get_json("https://example.test")
+    assert len(reservations) == 2
