@@ -1,6 +1,6 @@
 # Fill provider ids after checking data-source coverage (Phase 0)
 leagues:
-  - {name: Premier League, provider_id: null}
+  - {name: Premier League, provider_id: 39, api_football_id: 39}
   - {name: La Liga, provider_id: null}
   - {name: Bundesliga, provider_id: null}
   - {name: Serie A, provider_id: null}

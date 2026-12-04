@@ -1,0 +1,21 @@
+{
+  "matches": [
+    {
+      "id": 497410,
+      "utcDate": "2025-08-16T14:00:00Z",
+      "status": "FINISHED",
+      "homeTeam": {"id": 57, "name": "Arsenal FC"},
+      "awayTeam": {"id": 65, "name": "Manchester City FC"},
+      "score": {"fullTime": {"home": 2, "away": 1}},
+      "xg": {"home": 1.85, "away": 1.12}
+    },
+    {
+      "id": 497411,
+      "utcDate": "2025-08-17T15:30:00Z",
+      "status": "SCHEDULED",
+      "homeTeam": {"id": 64, "name": "Liverpool FC"},
+      "awayTeam": {"id": 61, "name": "Chelsea FC"},
+      "score": {"fullTime": {"home": null, "away": null}}
+    }
+  ]
+}

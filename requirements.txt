@@ -1,5 +1,4 @@
-requests
-pyyaml
-python-dotenv
-anthropic
-pytest
+requests==2.34.2
+pyyaml==6.0.2
+python-dotenv==1.1.0
+anthropic==0.52.0
