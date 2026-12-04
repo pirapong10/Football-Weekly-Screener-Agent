@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import sqlite3
 from datetime import datetime, timezone
 from typing import Callable
@@ -54,27 +55,64 @@ class DeliveryDeduplicator:
         self._conn.commit()
         return True
 
+    def close(self) -> None:
+        self._conn.close()
+
+
+def escape_html(text: str) -> str:
+    """Escape HTML special characters for Telegram HTML parse_mode."""
+    return html.escape(text, quote=False)
+
 
 def split_telegram_message(text: str, limit: int = 4096) -> list[str]:
-    """Split a long message into chunks of at most `limit` characters."""
+    """Split a long message on line boundaries so HTML tags are not broken."""
     if len(text) <= limit:
         return [text]
+
     chunks: list[str] = []
-    while text:
-        chunks.append(text[:limit])
-        text = text[limit:]
+    current_lines: list[str] = []
+    current_len = 0
+
+    for line in text.splitlines(keepends=True):
+        if len(line) > limit:
+            if current_lines:
+                chunks.append("".join(current_lines))
+                current_lines = []
+                current_len = 0
+            for i in range(0, len(line), limit):
+                chunks.append(line[i : i + limit])
+            continue
+
+        if current_len + len(line) > limit:
+            chunks.append("".join(current_lines))
+            current_lines = [line]
+            current_len = len(line)
+        else:
+            current_lines.append(line)
+            current_len += len(line)
+
+    if current_lines:
+        chunks.append("".join(current_lines))
     return chunks
 
 
 def send_telegram_html(bot_token: str, chat_id: str, text: str) -> None:
-    """Send HTML-formatted message(s) to Telegram, splitting if > 4096 chars."""
+    """Send HTML-formatted message(s) to Telegram without leaking bot_token in errors."""
     import requests
 
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
     for chunk in split_telegram_message(text, limit=4096):
-        resp = requests.post(
-            url,
-            json={"chat_id": chat_id, "text": chunk, "parse_mode": "HTML"},
-            timeout=15,
-        )
-        resp.raise_for_status()
+        try:
+            resp = requests.post(
+                url,
+                json={"chat_id": chat_id, "text": chunk, "parse_mode": "HTML"},
+                timeout=15,
+            )
+            if resp.status_code >= 400:
+                raise RuntimeError(
+                    f"Telegram API error: status={resp.status_code}"
+                )
+        except requests.RequestException as exc:
+            raise RuntimeError(
+                f"Telegram request failed: {type(exc).__name__}"
+            ) from None

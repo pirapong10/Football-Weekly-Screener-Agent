@@ -1,61 +1,37 @@
-from src.model.backtest import HistoricalMatch, run_backtest
-from src.model.screener import TeamForm, load_weights
+from src.model.backtest import (
+    HistoricalMatch,
+    compute_pre_kickoff_form,
+    parse_utc,
+    run_backtest,
+)
+from src.model.screener import load_weights
 
 
-def test_backtest_beats_home_baseline_and_respects_weights() -> None:
-    weights = load_weights("config/weights.yaml")
-    assert weights.possession == 0.15
+def test_parse_utc_handles_timezone_offsets() -> None:
+    dt_z = parse_utc("2025-08-16T14:00:00Z")
+    dt_bkk = parse_utc("2025-08-16T21:00:00+07:00")
+    assert dt_z == dt_bkk
 
+
+def test_compute_pre_kickoff_form_ranks_teams_and_excludes_future() -> None:
     matches = [
-        HistoricalMatch(
-            match_id="m1",
-            kickoff_utc="2025-08-16T14:00:00Z",
-            home_form=TeamForm(15.0, 1.5, 2, 55.0),
-            away_form=TeamForm(6.0, -0.5, 14, 45.0),
-            home_goals=2,
-            away_goals=0,
-        ),
-        HistoricalMatch(
-            match_id="m2",
-            kickoff_utc="2025-08-23T14:00:00Z",
-            home_form=TeamForm(4.0, -1.2, 17, 62.0),
-            away_form=TeamForm(16.0, 1.8, 1, 38.0),
-            home_goals=0,
-            away_goals=2,
-        ),
+        HistoricalMatch("m1", "2025-08-16T14:00:00Z", "57", "65", 3, 0),
+        HistoricalMatch("m2", "2025-08-16T14:00:00Z", "64", "61", 1, 1),
+        HistoricalMatch("m3", "2025-08-23T14:00:00Z", "57", "64", 0, 3),
     ]
+    form_57 = compute_pre_kickoff_form(matches, "57", "2025-08-23T14:00:00Z")
+    form_65 = compute_pre_kickoff_form(matches, "65", "2025-08-23T14:00:00Z")
+    assert form_57.table_rank == 1
+    assert form_65.table_rank == 4
+    assert form_57.form_points_6m == 3.0
 
+
+def test_run_backtest_skips_insufficient_history() -> None:
+    weights = load_weights()
+    matches = [
+        HistoricalMatch("m1", "2025-08-16T14:00:00Z", "57", "65", 2, 0),
+        HistoricalMatch("m2", "2025-08-23T14:00:00Z", "57", "64", 1, 2),
+    ]
     result = run_backtest(matches, as_of_utc="2025-09-01T00:00:00Z", weights=weights)
     assert result["total"] == 2
-    assert result["model_accuracy"] == 1.0
-    assert result["baseline_home_accuracy"] == 0.5
-
-
-def test_compute_pre_kickoff_form_excludes_future_matches() -> None:
-    from src.model.backtest import compute_pre_kickoff_form
-
-    matches = [
-        HistoricalMatch(
-            match_id="m1",
-            kickoff_utc="2025-08-16T14:00:00Z",
-            home_form=TeamForm(0, 0, 10, 50),
-            away_form=TeamForm(0, 0, 10, 50),
-            home_goals=2,
-            away_goals=0,
-            home_team_id="57",
-            away_team_id="65",
-        ),
-        HistoricalMatch(
-            match_id="m2",
-            kickoff_utc="2025-08-23T14:00:00Z",
-            home_form=TeamForm(0, 0, 10, 50),
-            away_form=TeamForm(0, 0, 10, 50),
-            home_goals=0,
-            away_goals=3,
-            home_team_id="57",
-            away_team_id="64",
-        ),
-    ]
-    form_before_m2 = compute_pre_kickoff_form(matches, "57", "2025-08-23T14:00:00Z")
-    assert form_before_m2.form_points_6m == 3.0
-    assert form_before_m2.goal_diff_per_game == 2.0
+    assert result["evaluated"] == 0
