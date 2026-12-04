@@ -13,3 +13,13 @@ def test_telegram_delivery_deduplication() -> None:
     assert second is False
     assert different_run is True
     assert len(sent_messages) == 2
+
+
+def test_split_telegram_message_over_4096() -> None:
+    from src.delivery.telegram import split_telegram_message
+
+    long_text = "a" * 5000
+    chunks = split_telegram_message(long_text, limit=4096)
+    assert len(chunks) == 2
+    assert len(chunks[0]) == 4096
+    assert len(chunks[1]) == 904

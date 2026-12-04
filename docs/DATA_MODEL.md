@@ -58,3 +58,10 @@ Prevents duplicate notifications (e.g., Telegram) for the same `run_id` and `mat
 | `channel` | TEXT | NO | Delivery channel (e.g., `telegram`) |
 | `status` | TEXT | NO | Delivery status (`SENT`, `FAILED`, `SKIPPED_DUPLICATE`) |
 | `sent_at` | TEXT (ISO-8601) | NO | Delivery timestamp in UTC |
+
+## 5. Model Features (API-Verified)
+API-Football `/fixtures` does not provide xG in the base fixture payload. Therefore, the screener uses the 4 API-verified features normalized to `[0.0, 1.0]` before weighting, with `config/weights.yaml` as the single source of truth:
+- `form_points`: Points from the last 6 matches (normalized by max 18 points)
+- `goal_diff_per_game`: Goal difference per match (normalized to `[0.0, 1.0]`)
+- `table_rank_gap`: League table rank (inverted & normalized by league size)
+- `possession`: Average possession percentage (normalized to `[0.0, 1.0]`)

@@ -7,7 +7,7 @@ from src.data.cache import SQLiteCache
 
 def enrich_possession_with_budget(
     matches: list[dict[str, Any]],
-    this_week_team_ids: set[int],
+    this_week_team_ids: set[str],
     cache: SQLiteCache,
     fetcher: Callable[[str], dict[str, Any]],
     max_requests: int,
@@ -16,13 +16,14 @@ def enrich_possession_with_budget(
 
     Prioritizes matches involving teams playing this week, and skips cached matches.
     """
+    normalized_ids = {str(tid) for tid in this_week_team_ids}
     prioritized = sorted(
         matches,
         key=lambda m: (
             0
             if (
-                m.get("home_team_id") in this_week_team_ids
-                or m.get("away_team_id") in this_week_team_ids
+                str(m.get("home_team_id", "")) in normalized_ids
+                or str(m.get("away_team_id", "")) in normalized_ids
             )
             else 1
         ),

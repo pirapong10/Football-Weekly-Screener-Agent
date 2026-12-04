@@ -1,26 +1,25 @@
 from src.model.backtest import HistoricalMatch, run_backtest
-from src.model.screener import ScreenerWeights, TeamForm
+from src.model.screener import TeamForm, load_weights
 
 
 def test_backtest_beats_home_baseline_and_respects_weights() -> None:
-    weights = ScreenerWeights()
-    assert weights.possession_diff < 0.1
-    assert weights.opponent_strength_6m > 0.0
+    weights = load_weights("config/weights.yaml")
+    assert weights.possession == 0.15
 
     matches = [
         HistoricalMatch(
             match_id="m1",
             kickoff_utc="2025-08-16T14:00:00Z",
-            home_form=TeamForm(2.1, 0.8, 6.0, 55.0, 0.75),
-            away_form=TeamForm(1.0, 1.5, 3.0, 45.0, 0.40),
+            home_form=TeamForm(15.0, 1.5, 2, 55.0),
+            away_form=TeamForm(6.0, -0.5, 14, 45.0),
             home_goals=2,
             away_goals=0,
         ),
         HistoricalMatch(
             match_id="m2",
             kickoff_utc="2025-08-23T14:00:00Z",
-            home_form=TeamForm(0.9, 1.8, 2.5, 62.0, 0.30),
-            away_form=TeamForm(2.0, 0.7, 5.5, 38.0, 0.80),
+            home_form=TeamForm(4.0, -1.2, 17, 62.0),
+            away_form=TeamForm(16.0, 1.8, 1, 38.0),
             home_goals=0,
             away_goals=2,
         ),
@@ -30,3 +29,33 @@ def test_backtest_beats_home_baseline_and_respects_weights() -> None:
     assert result["total"] == 2
     assert result["model_accuracy"] == 1.0
     assert result["baseline_home_accuracy"] == 0.5
+
+
+def test_compute_pre_kickoff_form_excludes_future_matches() -> None:
+    from src.model.backtest import compute_pre_kickoff_form
+
+    matches = [
+        HistoricalMatch(
+            match_id="m1",
+            kickoff_utc="2025-08-16T14:00:00Z",
+            home_form=TeamForm(0, 0, 10, 50),
+            away_form=TeamForm(0, 0, 10, 50),
+            home_goals=2,
+            away_goals=0,
+            home_team_id="57",
+            away_team_id="65",
+        ),
+        HistoricalMatch(
+            match_id="m2",
+            kickoff_utc="2025-08-23T14:00:00Z",
+            home_form=TeamForm(0, 0, 10, 50),
+            away_form=TeamForm(0, 0, 10, 50),
+            home_goals=0,
+            away_goals=3,
+            home_team_id="57",
+            away_team_id="64",
+        ),
+    ]
+    form_before_m2 = compute_pre_kickoff_form(matches, "57", "2025-08-23T14:00:00Z")
+    assert form_before_m2.form_points_6m == 3.0
+    assert form_before_m2.goal_diff_per_game == 2.0

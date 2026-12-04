@@ -53,3 +53,28 @@ class DeliveryDeduplicator:
         )
         self._conn.commit()
         return True
+
+
+def split_telegram_message(text: str, limit: int = 4096) -> list[str]:
+    """Split a long message into chunks of at most `limit` characters."""
+    if len(text) <= limit:
+        return [text]
+    chunks: list[str] = []
+    while text:
+        chunks.append(text[:limit])
+        text = text[limit:]
+    return chunks
+
+
+def send_telegram_html(bot_token: str, chat_id: str, text: str) -> None:
+    """Send HTML-formatted message(s) to Telegram, splitting if > 4096 chars."""
+    import requests
+
+    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    for chunk in split_telegram_message(text, limit=4096):
+        resp = requests.post(
+            url,
+            json={"chat_id": chat_id, "text": chunk, "parse_mode": "HTML"},
+            timeout=15,
+        )
+        resp.raise_for_status()

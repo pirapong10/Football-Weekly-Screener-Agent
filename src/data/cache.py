@@ -39,17 +39,27 @@ class SQLiteCache:
         self,
         cache_key: str,
         fetcher: Callable[[], dict[str, Any]],
+        ttl_seconds: float | None = None,
     ) -> dict[str, Any]:
         row = self._conn.execute(
-            "SELECT payload_json FROM api_cache WHERE cache_key = ?",
+            "SELECT payload_json, cached_at FROM api_cache WHERE cache_key = ?",
             (cache_key,),
         ).fetchone()
         if row is not None:
-            return json.loads(row[0])
+            payload_json, cached_at_str = row
+            if ttl_seconds is None:
+                return json.loads(payload_json)
+            cached_at = datetime.fromisoformat(cached_at_str)
+            age = (datetime.now(timezone.utc) - cached_at).total_seconds()
+            if age < ttl_seconds:
+                return json.loads(payload_json)
 
         payload = fetcher()
         self._conn.execute(
-            "INSERT INTO api_cache (cache_key, payload_json, cached_at) VALUES (?, ?, ?)",
+            """
+            INSERT OR REPLACE INTO api_cache (cache_key, payload_json, cached_at)
+            VALUES (?, ?, ?)
+            """,
             (cache_key, json.dumps(payload), datetime.now(timezone.utc).isoformat()),
         )
         self._conn.commit()
@@ -66,8 +76,10 @@ class SQLiteCache:
     ) -> None:
         self._conn.execute(
             """
-            INSERT OR REPLACE INTO finished_match_stats
-                (match_id, league_id, season, home_possession, away_possession, stats_json, saved_at)
+            INSERT OR REPLACE INTO finished_match_stats (
+                match_id, league_id, season, home_possession,
+                away_possession, stats_json, saved_at
+            )
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             (

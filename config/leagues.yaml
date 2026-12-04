@@ -1,12 +1,12 @@
-# Fill provider ids after checking data-source coverage (Phase 0)
+# Unified league schema for API-Football v3
 leagues:
-  - {name: Premier League, provider_id: 39, api_football_id: 39}
-  - {name: La Liga, provider_id: null}
-  - {name: Bundesliga, provider_id: null}
-  - {name: Serie A, provider_id: null}
-  - {name: Ligue 1, provider_id: null}
-  - {name: Brasileirão Série A, provider_id: null}
-  - {name: Liga Profesional (Argentina), provider_id: null}
-  - {name: Jupiler Pro League, provider_id: null}
-  - {name: Primeira Liga, provider_id: null}
-  - {name: EFL Championship, provider_id: null}
+  - {name: Premier League, api_football_id: 39, season: 2024}
+  - {name: La Liga, api_football_id: 140, season: 2024}
+  - {name: Bundesliga, api_football_id: 78, season: 2024}
+  - {name: Serie A, api_football_id: 135, season: 2024}
+  - {name: Ligue 1, api_football_id: 61, season: 2024}
+  - {name: Brasileirão Série A, api_football_id: 71, season: 2024}
+  - {name: Liga Profesional (Argentina), api_football_id: 128, season: 2024}
+  - {name: Jupiler Pro League, api_football_id: 144, season: 2024}
+  - {name: Primeira Liga, api_football_id: 94, season: 2024}
+  - {name: EFL Championship, api_football_id: 40, season: 2024}
